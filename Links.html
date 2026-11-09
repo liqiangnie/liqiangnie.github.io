@@ -264,6 +264,7 @@
         return fetch(
             'https://api.github.com/orgs/iLearn-Lab/repos?type=public&per_page=100&page=' + page,
             {
+                cache: 'no-cache',
                 headers: {
                     'Accept': 'application/vnd.github+json'
                 }
@@ -286,48 +287,51 @@
     var githubStarBadges = {};
     var GITHUB_STAR_CACHE_PREFIX = 'github-stars:';
     var GITHUB_STAR_CACHE_TTL = 6 * 60 * 60 * 1000;
-    var GITHUB_STAR_FALLBACK_UPDATED = '2026-06-10';
+    var GITHUB_STAR_FALLBACK_UPDATED = '2026-11-09';
+    var GITHUB_STAR_MINIMUM = 60;
     var GITHUB_STAR_FALLBACKS = {
-        'hexiangnan/neural_collaborative_filtering': 1884,
-        'ilearn-lab/vla-diffusion-policy-robotics': 811,
-        'ilearn-lab/tois25-awesome-composed-image-retrieval': 352,
-        'weiyinwei/mmgcn': 328,
-        'zjuchenlong/sca-cnn.cvpr17': 212,
-        'ilearn-lab/neurips25-cogvla': 186,
-        'ilearn-lab/neurips24-optimus-1': 101,
-        'ilearn-lab/tpami26-awesome-mllms-for-video-temporal-grounding': 92,
-        'ilearn-lab/acl25-adaretake': 91,
-        'ilearn-lab/acmmm25-uav_on': 84,
-        'xiangwang1223/tem': 77,
-        'ilearn-lab/mm21-clcrec': 72,
-        'ilearn-lab/sigir21-dime': 70,
-        'ilearn-lab/acl25-gui-explorer': 66,
-        'ilearn-lab/mm24-diff': 58,
-        'ilearn-lab/cvpr26-hiconagent': 29,
-        'ilearn-lab/aaai26-h-gar': 32,
-        'ilearn-lab/aaai26-semanticvla': 68,
-        'ilearn-lab/neurips25-vtfsl': 35,
-        'ilearn-lab/cvpr25-dkdm': 36,
-        'ilearn-lab/eccv2024-genview': 29,
-        'ilearn-lab/sigir24-dqu-cir': 44,
-        'ilearn-lab/acl22-merit': 28,
-        'dongxingning/sha-gcl-for-sgg': 39,
-        'liyongqi67/mmcoqa': 30,
-        'wenjiewwj/ucrs': 18,
-        'ilearn-lab/www21-impgcn': 44,
-        'sparkjiao/larch': 5,
-        'huyp777/cmhn': 8,
-        'huyp777/csun': 7,
-        'jill0001/mas': 3,
-        'fine-grainedprivacydetection/grha': 5,
-        'weiyinwei/grcn': 31,
-        'weiyinwei/gcn_phr': 26,
-        'liufancs/maml': 8,
-        'guoyang9/alstp': 19,
-        'guoyang9/vqa-prior': 6,
-        'chentsuei/umd': 50,
-        'guoyang9/transearch': 9,
-        'askerlee/lapstyle': 40
+        "hexiangnan/neural_collaborative_filtering": 1890,
+        "ilearn-lab/vla-diffusion-policy-robotics": 831,
+        "ilearn-lab/awesome-vlm-based-vla-for-robotic-manipulation": 472,
+        "ilearn-lab/tois25-awesome-composed-image-retrieval": 386,
+        "ilearn-lab/novelclaw": 373,
+        "ilearn-lab/mm19-mmgcn": 327,
+        "zjuchenlong/sca-cnn.cvpr17": 212,
+        "ilearn-lab/neurips25-cogvla": 192,
+        "ilearn-lab/neurips25-vtfsl": 139,
+        "ilearn-lab/acmmm25-uav_on": 110,
+        "ilearn-lab/tpami26-awesome-mllms-for-video-temporal-grounding": 108,
+        "ilearn-lab/neurips24-optimus-1": 104,
+        "ilearn-lab/acl25-adaretake": 91,
+        "xiangwang1223/tree_enhanced_embedding_model": 77,
+        "ilearn-lab/mm21-clcrec": 72,
+        "ilearn-lab/aaai26-semanticvla": 71,
+        "ilearn-lab/acl25-gui-explorer": 68,
+        "ilearn-lab/sigir21-dime": 68,
+        "ilearn-lab/mm24-diff": 61,
+        "chentsuei/umd": 50,
+        "ilearn-lab/sigir24-dqu-cir": 43,
+        "ilearn-lab/www21-impgcn": 43,
+        "askerlee/lapstyle": 40,
+        "ilearn-lab/cvpr22-sha-gcl-for-sgg": 40,
+        "ilearn-lab/cvpr25-dkdm": 37,
+        "ilearn-lab/cvpr26-hiconagent": 33,
+        "ilearn-lab/aaai26-h-gar": 31,
+        "ilearn-lab/mm20-grcn": 31,
+        "liyongqi67/mmcoqa": 31,
+        "ilearn-lab/eccv2024-genview": 29,
+        "ilearn-lab/acl22-merit": 28,
+        "ilearn-lab/mm19-phr_gcn": 26,
+        "guoyang9/alstp": 18,
+        "wenjiewwj/ucrs": 18,
+        "guoyang9/transearch": 9,
+        "huyp777/cmhn": 8,
+        "liufancs/maml": 8,
+        "huyp777/csun": 7,
+        "guoyang9/vqa-prior": 6,
+        "ilearn-lab/tip21-larch": 5,
+        "xiaolinchen-xl/grha": 5,
+        "jill0001/mas": 3
     };
 
     function fetchILearnRepos() {
@@ -381,19 +385,7 @@
     }
 
     function formatGitHubStarCount(count) {
-        var value;
-
-        if (count < 1000) {
-            return String(count);
-        }
-
-        value = count / 1000;
-
-        if (count < 10000) {
-            return value.toFixed(1).replace(/\.0$/, '') + 'k';
-        }
-
-        return Math.round(value) + 'k';
+        return String(count).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
     }
 
     function readCachedGitHubStars(repo) {
@@ -454,7 +446,13 @@
     }
 
     function setFallbackGitHubStarBadge(repo) {
+        var cachedStars = readCachedGitHubStars(repo);
         var stars = getFallbackGitHubStars(repo);
+
+        if (cachedStars !== null) {
+            setGitHubStarBadge(repo, cachedStars);
+            return;
+        }
 
         if (stars === null) {
             setGitHubStarBadge(repo, null);
@@ -480,6 +478,7 @@
 
             if (typeof stars === 'number') {
                 badge.className = 'github-star-badge';
+                badge.setAttribute('data-stars', String(stars));
                 if (isFallback) {
                     badge.setAttribute('aria-label', repo + ' has about ' + stars + ' GitHub stars based on the saved fallback from ' + GITHUB_STAR_FALLBACK_UPDATED);
                     badge.title = repo + ' saved fallback from ' + GITHUB_STAR_FALLBACK_UPDATED + ': ' + stars + ' GitHub stars';
@@ -495,6 +494,40 @@
                 countNode.innerHTML = '--';
             }
         }
+
+        sortGitHubRepositoryRows();
+    }
+
+    function sortGitHubRepositoryRows() {
+        var table = document.getElementById('github-repositories');
+        var rows = [];
+        var tableRows;
+        var badge;
+        var index;
+
+        if (!table || !table.querySelectorAll) {
+            return;
+        }
+
+        tableRows = table.querySelectorAll('tr');
+        for (index = 0; index < tableRows.length; index += 1) {
+            badge = tableRows[index].querySelector('.github-star-badge[data-stars]');
+            if (badge) {
+                rows.push({
+                    row: tableRows[index],
+                    stars: Number(badge.getAttribute('data-stars')),
+                    repo: badge.getAttribute('data-repo')
+                });
+            }
+        }
+
+        rows.sort(function(left, right) {
+            return right.stars - left.stars || left.repo.localeCompare(right.repo);
+        });
+        rows.forEach(function(item) {
+            item.row.style.display = item.stars > GITHUB_STAR_MINIMUM ? '' : 'none';
+            item.row.parentNode.appendChild(item.row);
+        });
     }
 
     function buildGitHubRepoApiUrl(repo) {
@@ -507,6 +540,7 @@
         return fetch(
             buildGitHubRepoApiUrl(repo),
             {
+                cache: 'no-cache',
                 headers: {
                     'Accept': 'application/vnd.github+json'
                 }
@@ -670,8 +704,6 @@
 
     function updateGitHubStarBadges() {
         var repos = collectGitHubStarBadges();
-        var uncachedRepos = [];
-        var cachedStars;
         var index;
 
         if (!repos.length) {
@@ -687,18 +719,13 @@
 
         for (index = 0; index < repos.length; index += 1) {
             setFallbackGitHubStarBadge(repos[index]);
-
-            cachedStars = readCachedGitHubStars(repos[index]);
-            if (cachedStars === null) {
-                uncachedRepos.push(repos[index]);
-            } else {
-                setGitHubStarBadge(repos[index], cachedStars);
-            }
         }
 
-        updateILearnStarBadges(uncachedRepos);
+        // Use cached counts immediately, then refresh every repository on each visit.
+        // The organization request is shared with the repository count above.
+        updateILearnStarBadges(repos);
 
-        uncachedRepos.forEach(function(repo) {
+        repos.forEach(function(repo) {
             if (repo.toLowerCase().indexOf('ilearn-lab/') !== 0) {
                 fetchGitHubRepoStars(repo);
             }
@@ -706,6 +733,7 @@
     }
 
     function initGitHubData() {
+        sortGitHubRepositoryRows();
         updateILearnRepoCount();
         updateGitHubStarBadges();
     }
@@ -780,205 +808,224 @@
             </div>
             <div id="column2">
                 <h1>Codes & Data</h1>
-                <p> <strong>A paper without accessible codes and data is a pure paper; Otherwise, it is beyond a paper, maybe a work of art. Our team has released <span id="ilearn-repo-count">170</span> open-source repositories, and all related code and data are available at <a href="https://github.com/iLearn-Lab">https://github.com/iLearn-Lab</a>. </strong></p>
+                <p> <strong>A paper without accessible codes and data is a pure paper; Otherwise, it is beyond a paper, maybe a work of art. Our team maintains <span id="ilearn-repo-count">216</span> public repositories, and all related code and data are available at <a href="https://github.com/iLearn-Lab">https://github.com/iLearn-Lab</a>. </strong></p>
                 
 				
-				<table class="gridtable">
-				<tr>
-				<th style="white-space: nowrap;" align="center">Year</th>
-				<th style="white-space: nowrap;" align="center">Published at</th>
-				<th style="white-space: nowrap;" align="center">Title</th>
-				<th style="white-space: nowrap;" align="center">Paper</th>
-				<th style="white-space: nowrap;" align="center">Codes and Data</th>
-				</tr>
-						
-				<tr><td>2017</td><td align="center">WWW</td><td>Neural Collaborative Filtering</td><td align="center">
-				<a href="paper/p173-he.pdf">PDF</a></td><td align="center"><a href="https://github.com/hexiangnan/neural_collaborative_filtering"><span class="github-star-badge is-loading" data-repo="hexiangnan/neural_collaborative_filtering" role="img" aria-label="Loading GitHub stars for hexiangnan/neural_collaborative_filtering" title="Loading GitHub stars for hexiangnan/neural_collaborative_filtering"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+				<table class="gridtable" id="github-repositories">
+                <tr>
+                    <th style="white-space: nowrap;" align="center">Year</th>
+                    <th style="white-space: nowrap;" align="center">Published at</th>
+                    <th style="white-space: nowrap;" align="center">Title</th>
+                    <th style="white-space: nowrap;" align="center">Paper</th>
+                    <th style="white-space: nowrap;" align="center">Codes and Data</th>
+                </tr>
 
-				<tr><td>2026</td><td align="center">-</td><td>A Survey on Diffusion Policy for Robotic Manipulation</td>
-				<td align="center"><a href="https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.174378343.39356214/v1">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/VLA-Diffusion-Policy-Robotics"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/VLA-Diffusion-Policy-Robotics" role="img" aria-label="Loading GitHub stars for iLearn-Lab/VLA-Diffusion-Policy-Robotics" title="Loading GitHub stars for iLearn-Lab/VLA-Diffusion-Policy-Robotics"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2017</td><td align="center">WWW</td><td>Neural Collaborative Filtering</td>
+                    <td align="center"><a href="paper/p173-he.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/hexiangnan/neural_collaborative_filtering" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="hexiangnan/neural_collaborative_filtering" data-stars="1890" role="img" aria-label="hexiangnan/neural_collaborative_filtering: 1,890 GitHub stars (saved 2026-11-09)" title="hexiangnan/neural_collaborative_filtering: 1,890 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">1,890</span></span></a></td>
+                </tr>
 
-				<tr><td>2025</td><td align="center">ACM TOIS</td><td>A Comprehensive Survey on Composed Image Retrieval</td>
-				<td align="center"><a href="https://dl.acm.org/doi/full/10.1145/3767328">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval" role="img" aria-label="Loading GitHub stars for iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval" title="Loading GitHub stars for iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2026</td><td align="center">-</td><td>A Survey on Diffusion Policy for Robotic Manipulation</td>
+                    <td align="center"><a href="https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.174378343.39356214/v1">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/VLA-Diffusion-Policy-Robotics" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/VLA-Diffusion-Policy-Robotics" data-stars="831" role="img" aria-label="iLearn-Lab/VLA-Diffusion-Policy-Robotics: 831 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/VLA-Diffusion-Policy-Robotics: 831 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">831</span></span></a></td>
+                </tr>
 
-				<tr><td>2019</td><td align="center">ACM MM</td><td>MMGCN: Multi-modal Graph Convolution Network for Personalized Recommendation of Micro-video </td>
-				<td align="center"><a href="paper/MMGCN.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/weiyinwei/MMGCN"><span class="github-star-badge is-loading" data-repo="weiyinwei/MMGCN" role="img" aria-label="Loading GitHub stars for weiyinwei/MMGCN" title="Loading GitHub stars for weiyinwei/MMGCN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">arXiv</td><td>Large VLM-based Vision-Language-Action Models for Robotic Manipulation: A Survey</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2508.13073">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/Awesome-VLM-based-VLA-for-Robotic-Manipulation" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/Awesome-VLM-based-VLA-for-Robotic-Manipulation" data-stars="472" role="img" aria-label="iLearn-Lab/Awesome-VLM-based-VLA-for-Robotic-Manipulation: 472 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/Awesome-VLM-based-VLA-for-Robotic-Manipulation: 472 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">472</span></span></a></td>
+                </tr>
 
-				<tr><td>2017</td><td align="center">CVPR</td><td>SCA-CNN: Spatial and Channel-Wise Attention in Convolutional Networks for Image Captioning</td><td align="center">
-				<a href="paper/scacnn.pdf">PDF</a></td><td align="center"><a href="https://github.com/zjuchenlong/sca-cnn.cvpr17"><span class="github-star-badge is-loading" data-repo="zjuchenlong/sca-cnn.cvpr17" role="img" aria-label="Loading GitHub stars for zjuchenlong/sca-cnn.cvpr17" title="Loading GitHub stars for zjuchenlong/sca-cnn.cvpr17"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">ACM TOIS</td><td>A Comprehensive Survey on Composed Image Retrieval</td>
+                    <td align="center"><a href="https://dl.acm.org/doi/full/10.1145/3767328">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval" data-stars="386" role="img" aria-label="iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval: 386 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/TOIS25-Awesome-Composed-Image-Retrieval: 386 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">386</span></span></a></td>
+                </tr>
 
-				<tr><td>2025</td><td align="center">NeurIPS</td><td>CogVLA: Cognition-Aligned Vision-Language-Action Models via Instruction-Driven Routing &amp; Sparsification</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2508.21046.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS25-CogVLA"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/NeurIPS25-CogVLA" role="img" aria-label="Loading GitHub stars for iLearn-Lab/NeurIPS25-CogVLA" title="Loading GitHub stars for iLearn-Lab/NeurIPS25-CogVLA"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2026</td><td align="center">-</td><td>NovelClaw: Dynamic-Memory-First Collaborative AI for Long-Form Story Generation</td>
+                    <td align="center"><span aria-label="No paper available">-</span></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/NovelClaw" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/NovelClaw" data-stars="373" role="img" aria-label="iLearn-Lab/NovelClaw: 373 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/NovelClaw: 373 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">373</span></span></a></td>
+                </tr>
 
-				<tr><td>2024</td><td align="center">NeurIPS</td><td>Optimus-1: Hybrid Multimodal Memory Empowered Agents Excel in Long-Horizon Tasks</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2408.03615.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS24-Optimus-1"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/NeurIPS24-Optimus-1" role="img" aria-label="Loading GitHub stars for iLearn-Lab/NeurIPS24-Optimus-1" title="Loading GitHub stars for iLearn-Lab/NeurIPS24-Optimus-1"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2019</td><td align="center">ACM MM</td><td>MMGCN: Multi-modal Graph Convolution Network for Personalized Recommendation of Micro-video</td>
+                    <td align="center"><a href="paper/MMGCN.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/MM19-MMGCN" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/MM19-MMGCN" data-stars="327" role="img" aria-label="iLearn-Lab/MM19-MMGCN: 327 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/MM19-MMGCN: 327 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">327</span></span></a></td>
+                </tr>
 
-				<tr><td>2026</td><td align="center">TPAMI</td><td>A Survey on Video Temporal Grounding with Multimodal Large Language Model</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2508.10922.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding" role="img" aria-label="Loading GitHub stars for iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding" title="Loading GitHub stars for iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2017</td><td align="center">CVPR</td><td>SCA-CNN: Spatial and Channel-Wise Attention in Convolutional Networks for Image Captioning</td>
+                    <td align="center"><a href="paper/scacnn.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/zjuchenlong/sca-cnn.cvpr17" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="zjuchenlong/sca-cnn.cvpr17" data-stars="212" role="img" aria-label="zjuchenlong/sca-cnn.cvpr17: 212 GitHub stars (saved 2026-11-09)" title="zjuchenlong/sca-cnn.cvpr17: 212 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">212</span></span></a></td>
+                </tr>
 
-				<tr><td>2025</td><td align="center">ACL</td><td>AdaReTaKe: Adaptive Redundancy Reduction for Long-Context Video-Language Understanding</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2503.12559.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/ACL25-AdaReTaKe"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/ACL25-AdaReTaKe" role="img" aria-label="Loading GitHub stars for iLearn-Lab/ACL25-AdaReTaKe" title="Loading GitHub stars for iLearn-Lab/ACL25-AdaReTaKe"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">NeurIPS</td><td>CogVLA: Cognition-Aligned Vision-Language-Action Models via Instruction-Driven Routing &amp; Sparsification</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2508.21046.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS25-CogVLA" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/NeurIPS25-CogVLA" data-stars="192" role="img" aria-label="iLearn-Lab/NeurIPS25-CogVLA: 192 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/NeurIPS25-CogVLA: 192 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">192</span></span></a></td>
+                </tr>
 
-				<tr><td>2025</td><td align="center">ACM MM</td><td>UAV-ON: A Benchmark for Open-World Object Goal Navigation with Aerial Agents</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2508.00288.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/ACMMM25-UAV_ON"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/ACMMM25-UAV_ON" role="img" aria-label="Loading GitHub stars for iLearn-Lab/ACMMM25-UAV_ON" title="Loading GitHub stars for iLearn-Lab/ACMMM25-UAV_ON"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">NeurIPS</td><td>VT-FSL: Bridging Vision and Text with LLMs for Few-Shot Learning</td>
+                    <td align="center"><a href="https://openreview.net/pdf/521c2d2f24d89aa54641a2bb0276e4fd1a5cebf4.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS25-VTFSL" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/NeurIPS25-VTFSL" data-stars="139" role="img" aria-label="iLearn-Lab/NeurIPS25-VTFSL: 139 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/NeurIPS25-VTFSL: 139 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">139</span></span></a></td>
+                </tr>
 
-				<tr><td>2018</td><td align="center">WWW</td><td>TEM: Tree-enhanced Embedding Model for Explainable Recommendation</td><td align="center">
-				<a href="paper/p1543-wang.pdf">PDF</a></td><td align="center"><a href="https://github.com/xiangwang1223/TEM"><span class="github-star-badge is-loading" data-repo="xiangwang1223/TEM" role="img" aria-label="Loading GitHub stars for xiangwang1223/TEM" title="Loading GitHub stars for xiangwang1223/TEM"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">ACM MM</td><td>UAV-ON: A Benchmark for Open-World Object Goal Navigation with Aerial Agents</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2508.00288.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/ACMMM25-UAV_ON" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/ACMMM25-UAV_ON" data-stars="110" role="img" aria-label="iLearn-Lab/ACMMM25-UAV_ON: 110 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/ACMMM25-UAV_ON: 110 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">110</span></span></a></td>
+                </tr>
 
-				<tr><td>2021</td><td align="center">ACM MM</td><td>Contrastive Learning for Cold-Start Recommendation</td>
-				<td align="center"><a href="https://dl.acm.org/doi/epdf/10.1145/3474085.3475665">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/MM21-CLCRec"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/MM21-CLCRec" role="img" aria-label="Loading GitHub stars for iLearn-Lab/MM21-CLCRec" title="Loading GitHub stars for iLearn-Lab/MM21-CLCRec"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2026</td><td align="center">TPAMI</td><td>A Survey on Video Temporal Grounding with Multimodal Large Language Model</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2508.10922.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding" data-stars="108" role="img" aria-label="iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding: 108 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/TPAMI26-Awesome-MLLMs-for-Video-Temporal-Grounding: 108 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">108</span></span></a></td>
+                </tr>
 
-				<tr><td>2021</td><td align="center">SIGIR</td><td>Dynamic Modality Interaction Modeling for Image-Text Retrieval</td>
-				<td align="center"><a href="paper/SIGIR21_quleigang.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/SIGIR21-DIME"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/SIGIR21-DIME" role="img" aria-label="Loading GitHub stars for iLearn-Lab/SIGIR21-DIME" title="Loading GitHub stars for iLearn-Lab/SIGIR21-DIME"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2024</td><td align="center">NeurIPS</td><td>Optimus-1: Hybrid Multimodal Memory Empowered Agents Excel in Long-Horizon Tasks</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2408.03615.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS24-Optimus-1" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/NeurIPS24-Optimus-1" data-stars="104" role="img" aria-label="iLearn-Lab/NeurIPS24-Optimus-1: 104 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/NeurIPS24-Optimus-1: 104 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">104</span></span></a></td>
+                </tr>
 
-				<tr><td>2025</td><td align="center">ACL</td><td>GUI-explorer: Autonomous Exploration and Mining of Transition-aware Knowledge for GUI Agent</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2505.16827.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/ACL25-GUI-explorer"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/ACL25-GUI-explorer" role="img" aria-label="Loading GitHub stars for iLearn-Lab/ACL25-GUI-explorer" title="Loading GitHub stars for iLearn-Lab/ACL25-GUI-explorer"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2025</td><td align="center">ACL</td><td>AdaReTaKe: Adaptive Redundancy Reduction for Long-Context Video-Language Understanding</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2503.12559.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/ACL25-AdaReTaKe" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/ACL25-AdaReTaKe" data-stars="91" role="img" aria-label="iLearn-Lab/ACL25-AdaReTaKe: 91 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/ACL25-AdaReTaKe: 91 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">91</span></span></a></td>
+                </tr>
 
-				<tr><td>2024</td><td align="center">ACM MM</td><td>Diffusion Facial Forgery Detection</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2401.15859.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/MM24-DiFF"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/MM24-DiFF" role="img" aria-label="Loading GitHub stars for iLearn-Lab/MM24-DiFF" title="Loading GitHub stars for iLearn-Lab/MM24-DiFF"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+                <tr>
+                    <td>2018</td><td align="center">WWW</td><td>TEM: Tree-enhanced Embedding Model for Explainable Recommendation</td>
+                    <td align="center"><a href="paper/p1543-wang.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/xiangwang1223/tree_enhanced_embedding_model" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="xiangwang1223/tree_enhanced_embedding_model" data-stars="77" role="img" aria-label="xiangwang1223/tree_enhanced_embedding_model: 77 GitHub stars (saved 2026-11-09)" title="xiangwang1223/tree_enhanced_embedding_model: 77 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">77</span></span></a></td>
+                </tr>
 
+                <tr>
+                    <td>2021</td><td align="center">ACM MM</td><td>Contrastive Learning for Cold-Start Recommendation</td>
+                    <td align="center"><a href="https://dl.acm.org/doi/epdf/10.1145/3474085.3475665">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/MM21-CLCRec" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/MM21-CLCRec" data-stars="72" role="img" aria-label="iLearn-Lab/MM21-CLCRec: 72 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/MM21-CLCRec: 72 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">72</span></span></a></td>
+                </tr>
 
+                <tr>
+                    <td>2026</td><td align="center">AAAI</td><td>SemanticVLA: Semantic-Aligned Sparsification and Enhancement for Efficient Robotic Manipulation</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2511.10518.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/AAAI26-SemanticVLA" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/AAAI26-SemanticVLA" data-stars="71" role="img" aria-label="iLearn-Lab/AAAI26-SemanticVLA: 71 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/AAAI26-SemanticVLA: 71 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">71</span></span></a></td>
+                </tr>
 
+                <tr>
+                    <td>2025</td><td align="center">ACL</td><td>GUI-explorer: Autonomous Exploration and Mining of Transition-aware Knowledge for GUI Agent</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2505.16827.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/ACL25-GUI-explorer" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/ACL25-GUI-explorer" data-stars="68" role="img" aria-label="iLearn-Lab/ACL25-GUI-explorer: 68 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/ACL25-GUI-explorer: 68 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">68</span></span></a></td>
+                </tr>
 
+                <tr>
+                    <td>2021</td><td align="center">SIGIR</td><td>Dynamic Modality Interaction Modeling for Image-Text Retrieval</td>
+                    <td align="center"><a href="paper/SIGIR21_quleigang.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/SIGIR21-DIME" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/SIGIR21-DIME" data-stars="68" role="img" aria-label="iLearn-Lab/SIGIR21-DIME: 68 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/SIGIR21-DIME: 68 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">68</span></span></a></td>
+                </tr>
 
-				<!-- <tr><td>2026</td><td align="center">CVPR</td><td>HiconAgent: History Context-aware Policy Optimization for GUI Agents</td>
+                <tr>
+                    <td>2024</td><td align="center">ACM MM</td><td>Diffusion Facial Forgery Detection</td>
+                    <td align="center"><a href="https://arxiv.org/pdf/2401.15859.pdf">PDF</a></td>
+                    <td align="center"><a href="https://github.com/iLearn-Lab/MM24-DiFF" target="_blank" rel="noopener noreferrer"><span class="github-star-badge" data-repo="iLearn-Lab/MM24-DiFF" data-stars="61" role="img" aria-label="iLearn-Lab/MM24-DiFF: 61 GitHub stars (saved 2026-11-09)" title="iLearn-Lab/MM24-DiFF: 61 GitHub stars (saved 2026-11-09)"><span class="github-star-label">Stars</span><span class="github-star-count">61</span></span></a></td>
+                </tr>
+
+                <!-- Historical entries below the current star threshold.
+<tr><td>2026</td><td align="center">CVPR</td><td>HiconAgent: History Context-aware Policy Optimization for GUI Agents</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2512.01763.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/CVPR26-HiconAgent"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/CVPR26-HiconAgent" role="img" aria-label="Loading GitHub stars for iLearn-Lab/CVPR26-HiconAgent" title="Loading GitHub stars for iLearn-Lab/CVPR26-HiconAgent"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2026</td><td align="center">AAAI</td><td>H-GAR: A Hierarchical Interaction Framework via Goal-Driven Observation-Action Refinement for Robotic Manipulation</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2511.17079.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/AAAI26-H-GAR"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/AAAI26-H-GAR" role="img" aria-label="Loading GitHub stars for iLearn-Lab/AAAI26-H-GAR" title="Loading GitHub stars for iLearn-Lab/AAAI26-H-GAR"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
-				<tr><td>2026</td><td align="center">AAAI</td><td>SemanticVLA: Semantic-Aligned Sparsification and Enhancement for Efficient Robotic Manipulation</td>
-				<td align="center"><a href="https://arxiv.org/pdf/2511.10518.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/AAAI26-SemanticVLA"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/AAAI26-SemanticVLA" role="img" aria-label="Loading GitHub stars for iLearn-Lab/AAAI26-SemanticVLA" title="Loading GitHub stars for iLearn-Lab/AAAI26-SemanticVLA"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
 
-
-
-
-
-
-
-				<tr><td>2025</td><td align="center">NeurIPS</td><td>VT-FSL: Bridging Vision and Text with LLMs for Few-Shot Learning</td>
-				<td align="center"><a href="https://openreview.net/pdf/521c2d2f24d89aa54641a2bb0276e4fd1a5cebf4.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/iLearn-Lab/NeurIPS25-VTFSL"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/NeurIPS25-VTFSL" role="img" aria-label="Loading GitHub stars for iLearn-Lab/NeurIPS25-VTFSL" title="Loading GitHub stars for iLearn-Lab/NeurIPS25-VTFSL"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
 				<tr><td>2025</td><td align="center">CVPR</td><td>DKDM: Data-Free Knowledge Distillation for Diffusion Models with Any Architecture</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2409.03550.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/CVPR25-DKDM"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/CVPR25-DKDM" role="img" aria-label="Loading GitHub stars for iLearn-Lab/CVPR25-DKDM" title="Loading GitHub stars for iLearn-Lab/CVPR25-DKDM"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
-				
-				
-				
-				
+
 				<tr><td>2024</td><td align="center">ECCV</td><td>GenView: Enhancing View Quality with Pretrained Generative Model for Self-Supervised Learning</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2403.12003.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/ECCV2024-genview"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/ECCV2024-genview" role="img" aria-label="Loading GitHub stars for iLearn-Lab/ECCV2024-genview" title="Loading GitHub stars for iLearn-Lab/ECCV2024-genview"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2024</td><td align="center">SIGIR</td><td>Simple but Effective Raw-Data Level Multimodal Fusion for Composed Image Retrieval</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2404.15875.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/SIGIR24-DQU-CIR"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/SIGIR24-DQU-CIR" role="img" aria-label="Loading GitHub stars for iLearn-Lab/SIGIR24-DQU-CIR" title="Loading GitHub stars for iLearn-Lab/SIGIR24-DQU-CIR"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
-				
+
 				<tr><td>2022</td><td align="center">ACL</td><td>MERIt: Meta-Path Guided Contrastive Learning for Logical Reasoning</td>
 				<td align="center"><a href="https://arxiv.org/pdf/2203.00357.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/ACL22-MERIt"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/ACL22-MERIt" role="img" aria-label="Loading GitHub stars for iLearn-Lab/ACL22-MERIt" title="Loading GitHub stars for iLearn-Lab/ACL22-MERIt"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2022</td><td align="center">CVPR</td><td>Stacked Hybrid-Attention and Group Collaborative Learning for Unbiased Scene Graph Generation</td>
 				<td align="center"><a href="paper/xingning_dong.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/dongxingning/SHA-GCL-for-SGG"><span class="github-star-badge is-loading" data-repo="dongxingning/SHA-GCL-for-SGG" role="img" aria-label="Loading GitHub stars for dongxingning/SHA-GCL-for-SGG" title="Loading GitHub stars for dongxingning/SHA-GCL-for-SGG"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>	
-				
+				<td align="center"><a href="https://github.com/iLearn-Lab/CVPR22-SHA-GCL-for-SGG"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/CVPR22-SHA-GCL-for-SGG" role="img" aria-label="Loading GitHub stars for iLearn-Lab/CVPR22-SHA-GCL-for-SGG" title="Loading GitHub stars for iLearn-Lab/CVPR22-SHA-GCL-for-SGG"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+
 				<tr><td>2022</td><td align="center">ACL</td><td>MMCoQA: Conversational Question Answering over Text, Tables, and Images</td>
 				<td align="center"><a href="https://aclanthology.org/2022.acl-long.290/">PDF</a></td>
 				<td align="center"><a href="https://github.com/liyongqi67/MMCoQA"><span class="github-star-badge is-loading" data-repo="liyongqi67/MMCoQA" role="img" aria-label="Loading GitHub stars for liyongqi67/MMCoQA" title="Loading GitHub stars for liyongqi67/MMCoQA"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2022</td><td align="center">SIGIR</td><td>User-controllable Recommendation Against Filter Bubbles</td>
 				<td align="center"><a href="https://arxiv.org/abs/2204.13844">PDF</a></td>
 				<td align="center"><a href="https://github.com/WenjieWWJ/UCRS"><span class="github-star-badge is-loading" data-repo="WenjieWWJ/UCRS" role="img" aria-label="Loading GitHub stars for WenjieWWJ/UCRS" title="Loading GitHub stars for WenjieWWJ/UCRS"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-					
-				
+
 				<tr><td>2021</td><td align="center">WWW</td><td>Interest-aware Message-Passing GCN for Recommendation</td>
 				<td align="center"><a href="https://dl.acm.org/doi/abs/10.1145/3442381.3449986">PDF</a></td>
 				<td align="center"><a href="https://github.com/iLearn-Lab/WWW21-IMPGCN"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/WWW21-IMPGCN" role="img" aria-label="Loading GitHub stars for iLearn-Lab/WWW21-IMPGCN" title="Loading GitHub stars for iLearn-Lab/WWW21-IMPGCN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2021</td><td align="center">TIP</td><td>Conversational Image Search</td>
 				<td align="center"><a href="paper/2021TIP_Contextual_Image_Search.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/SparkJiao/LARCH"><span class="github-star-badge is-loading" data-repo="SparkJiao/LARCH" role="img" aria-label="Loading GitHub stars for SparkJiao/LARCH" title="Loading GitHub stars for SparkJiao/LARCH"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+				<td align="center"><a href="https://github.com/iLearn-Lab/TIP21-LARCH"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/TIP21-LARCH" role="img" aria-label="Loading GitHub stars for iLearn-Lab/TIP21-LARCH" title="Loading GitHub stars for iLearn-Lab/TIP21-LARCH"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+
 				<tr><td>2021</td><td align="center">TIP</td><td>Video Moment Localization via Deep Cross-Modal Hashing</td>
 				<td align="center"><a href="paper/CMHN_Video Moment Localization via Deep Cross-modal Hashing.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/Huyp777/CMHN"><span class="github-star-badge is-loading" data-repo="Huyp777/CMHN" role="img" aria-label="Loading GitHub stars for Huyp777/CMHN" title="Loading GitHub stars for Huyp777/CMHN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-					
+
 				<tr><td>2021</td><td align="center">TIP</td><td>Coarse-to-Fine Semantic Alignment for Cross-Modal Moment Localization</td>
 				<td align="center"><a href="paper/Coarse-to-Fine Semantic Alignment for Cross-Modal Moment Localization.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/Huyp777/CSUN"><span class="github-star-badge is-loading" data-repo="Huyp777/CSUN" role="img" aria-label="Loading GitHub stars for Huyp777/CSUN" title="Loading GitHub stars for Huyp777/CSUN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
-				
-				
-					
 
 				<tr><td>2021</td><td align="center">SIGIR</td><td>Multimodal Activation: Awakening Dialog Robots without Wake Words</td>
 				<td align="center"><a href="paper/Multi_acti_final-0505.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/Jill0001/MAS"><span class="github-star-badge is-loading" data-repo="Jill0001/MAS" role="img" aria-label="Loading GitHub stars for Jill0001/MAS" title="Loading GitHub stars for Jill0001/MAS"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-			
-					
-					
+
 				<tr><td>2020</td><td align="center">TOIS</td><td>Fine-Grained Privacy Detection with Graph-Regularized Hierarchical Attentive Representation Learning</td>
 				<td align="center"><a href="https://xuemengsong.github.io/TOIS2020_1.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/Fine-grainedPrivacyDetection/GrHA"><span class="github-star-badge is-loading" data-repo="Fine-grainedPrivacyDetection/GrHA" role="img" aria-label="Loading GitHub stars for Fine-grainedPrivacyDetection/GrHA" title="Loading GitHub stars for Fine-grainedPrivacyDetection/GrHA"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-									
-					
+				<td align="center"><a href="https://github.com/XiaolinChen-XL/GrHA"><span class="github-star-badge is-loading" data-repo="XiaolinChen-XL/GrHA" role="img" aria-label="Loading GitHub stars for XiaolinChen-XL/GrHA" title="Loading GitHub stars for XiaolinChen-XL/GrHA"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+
 				<tr><td>2020</td><td align="center">ACM MM</td><td>Graph-Refined Convolutional Network for Multimedia Recommendation with Implicit Feedback</td>
 				<td align="center"><a href="https://dl.acm.org/doi/10.1145/3394171.3413556">PDF</a></td>
-				<td align="center"><a href="https://github.com/weiyinwei/GRCN"><span class="github-star-badge is-loading" data-repo="weiyinwei/GRCN" role="img" aria-label="Loading GitHub stars for weiyinwei/GRCN" title="Loading GitHub stars for weiyinwei/GRCN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+				<td align="center"><a href="https://github.com/iLearn-Lab/MM20-GRCN"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/MM20-GRCN" role="img" aria-label="Loading GitHub stars for iLearn-Lab/MM20-GRCN" title="Loading GitHub stars for iLearn-Lab/MM20-GRCN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
 
-					
 				<tr><td>2019</td><td align="center">ACM MM</td><td>Personalized Hashtag Recommendation for Micro-videos</td>
 				<td align="center"><a href="paper/HashtagRec.pdf">PDF</a></td>
-				<td align="center"><a href="https://github.com/weiyinwei/GCN_PHR"><span class="github-star-badge is-loading" data-repo="weiyinwei/GCN_PHR" role="img" aria-label="Loading GitHub stars for weiyinwei/GCN_PHR" title="Loading GitHub stars for weiyinwei/GCN_PHR"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-					
-				
+				<td align="center"><a href="https://github.com/iLearn-Lab/MM19-PHR_GCN"><span class="github-star-badge is-loading" data-repo="iLearn-Lab/MM19-PHR_GCN" role="img" aria-label="Loading GitHub stars for iLearn-Lab/MM19-PHR_GCN" title="Loading GitHub stars for iLearn-Lab/MM19-PHR_GCN"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
+
 				<tr><td>2019</td><td align="center">ACM MM</td><td>User Diverse Preference Modeling by Multimodal Attentive Metric Learning</td>
 				<td align="center"><a href="paper/User Diverse Preference Modeling by Multimodal A entive Metric Learning.pdf">PDF</a></td>
 				<td align="center"><a href="https://github.com/liufancs/MAML"><span class="github-star-badge is-loading" data-repo="liufancs/MAML" role="img" aria-label="Loading GitHub stars for liufancs/MAML" title="Loading GitHub stars for liufancs/MAML"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-					
+
 				<tr><td>2019</td><td align="center">TOIS</td><td>Attentive Long Short-Term Preference Modeling for Personalized Product Search</td><td align="center"><a href="paper/a19-guo.pdf">PDF</a></td><td align="center"><a href="https://github.com/guoyang9/ALSTP"><span class="github-star-badge is-loading" data-repo="guoyang9/ALSTP" role="img" aria-label="Loading GitHub stars for guoyang9/ALSTP" title="Loading GitHub stars for guoyang9/ALSTP"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-								
-								
+
 				<tr><td>2019</td><td align="center">SIGIR</td><td>Quantifying and Alleviating the Language Prior Problem in Visual Question Answering</td><td align="center"><a href="https://arxiv.org/pdf/1905.04877">PDF</a></td><td align="center"><a href="https://github.com/guoyang9/vqa-prior"><span class="github-star-badge is-loading" data-repo="guoyang9/vqa-prior" role="img" aria-label="Loading GitHub stars for guoyang9/vqa-prior" title="Loading GitHub stars for guoyang9/vqa-prior"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				
+
 				<tr><td>2019</td><td align="center">SIGIR</td><td>User Attention-guided Multimodal Dialog Systems</td><td align="center"><a href="https://xuemengsong.github.io/sigir2019_umd.pdf">PDF</a></td><td align="center"><a href="https://github.com/ChenTsuei/UMD"><span class="github-star-badge is-loading" data-repo="ChenTsuei/UMD" role="img" aria-label="Loading GitHub stars for ChenTsuei/UMD" title="Loading GitHub stars for ChenTsuei/UMD"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-								
-				
+
 				<tr><td>2018</td><td align="center">ACM MM</td><td>Multi-modal Preference Modeling for Product Search</td><td align="center">
 				<a href="paper/p1865-guo.pdf">PDF</a></td><td align="center"><a href="https://github.com/guoyang9/TranSearch"><span class="github-star-badge is-loading" data-repo="guoyang9/TranSearch" role="img" aria-label="Loading GitHub stars for guoyang9/TranSearch" title="Loading GitHub stars for guoyang9/TranSearch"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
 
-				
 				<tr><td>2017</td><td align="center">ACM MM</td><td>Laplacian-Steered Neural Style Transfer</td><td align="center">
 				<a href="paper/p1716-li.pdf">PDF</a></td><td align="center"><a href="https://github.com/askerlee/lapstyle"><span class="github-star-badge is-loading" data-repo="askerlee/lapstyle" role="img" aria-label="Loading GitHub stars for askerlee/lapstyle" title="Loading GitHub stars for askerlee/lapstyle"><span class="github-star-label">Stars</span><span class="github-star-count">...</span></span></a></td></tr>
-				 -->
-
-				
-				</table>
+                -->
+                </table>
 		    <a style="padding-left:0px;" href="https://clustrmaps.com/site/pjgu"><img style="visibility: hidden; border:0px; width: 0; height: 0" src="//clustrmaps.com/map_v2.png?cl=ffffff&w=150&t=tt&d=d-ELQGkIrTCQRRtly6woZicODts2c7CQlPLb84WBdEE"/></a>
                 
             </div>
         </div>
         <div id="footer">
-            copyright @ 2022 Liqiang Nie | Last Update: 09-03-2026</div>
+            copyright @ 2022 Liqiang Nie | Last Update: 11-09-2026</div>
     </div>
 </body>
 
